@@ -1,9 +1,9 @@
 """
 Chat API endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 import uuid
 from datetime import datetime
 from app.db.session import get_db
@@ -33,7 +33,13 @@ async def process_chat_query(
     conversation_history = []
     if request.conversation_id and request.conversation_id in conversations:
         conversation_history = conversations[request.conversation_id]["messages"]
-    
+
+    print("=" * 30)
+    print(f"===== Query: {request.query} =====")
+    print(f"===== Fund: {request.fund_id} =====")
+    print(f"===== Conversation History: {conversation_history} =====")
+    print("=" * 30)
+
     # Process query
     query_engine = QueryEngine(db)
     response = await query_engine.process_query(
@@ -41,6 +47,8 @@ async def process_chat_query(
         fund_id=request.fund_id,
         conversation_history=conversation_history
     )
+
+    print(f"===== Response: {response} =====")
     
     # Update conversation history
     if request.conversation_id:
